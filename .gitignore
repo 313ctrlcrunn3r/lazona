@@ -1,0 +1,5 @@
+# Local runtime state — never committed
+.env
+.playwright-mcp
+.impeccable/
+HANDOFF.md

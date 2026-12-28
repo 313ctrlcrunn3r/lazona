@@ -1,0 +1,1 @@
+- [ultimouomo-taste](ultimouomo-taste.md) — Design taste analysis of ultimouomo.com (Ultimo Uomo) captured via /taste skill on 2026-11-29
