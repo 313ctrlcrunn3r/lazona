@@ -254,10 +254,8 @@
     var settings = getSettings();
     var panel = document.createElement('div');
     panel.className = 'font-selector-panel';
-    panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-label', 'Impostazioni carattere e sfondo');
     panel.innerHTML =
-      '<button class="font-selector-toggle" aria-expanded="false" aria-controls="font-selector-content" title="Impostazioni carattere e sfondo">' +
+      '<button type="button" class="font-selector-toggle" aria-expanded="false" aria-controls="font-selector-content" aria-label="Apri impostazioni di lettura">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">' +
           '<circle cx="12" cy="12" r="3"/>' +
           '<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>' +
@@ -265,13 +263,13 @@
       '</button>' +
       '<div id="font-selector-content" class="font-selector-content" hidden>' +
         '<div class="font-selector-header">' +
-          '<h3>Impostazioni lettura</h3>' +
-          '<button class="font-selector-close" aria-label="Chiudi pannello">&times;</button>' +
+          '<h2 class="font-selector-title">Impostazioni lettura</h2>' +
+          '<button type="button" class="font-selector-close" aria-label="Chiudi pannello">&times;</button>' +
         '</div>' +
         '<div class="font-selector-body">' +
           '<fieldset class="font-selector-field">' +
             '<legend>Font carattere</legend>' +
-            '<select id="font-select" aria-label="Scegli font">' +
+            '<select id="font-select">' +
               FONT_PRESETS.map(function(f) {
                 return '<option value="' + f.value + '"' + (settings.font === f.value ? ' selected' : '') + '>' + f.label + '</option>';
               }).join('') +
@@ -279,16 +277,16 @@
           '</fieldset>' +
           '<fieldset class="font-selector-field">' +
             '<legend>Colore sfondo</legend>' +
-            '<div class="bg-presets" role="radiogroup" aria-label="Preset colori sfondo">' +
+            '<div class="bg-presets" role="group" aria-label="Preset colori sfondo">' +
               BG_PRESETS.map(function(b) {
-                return '<button type="button" class="bg-preset' + (settings.bg === b.value ? ' active' : '') + '" data-value="' + b.value + '" style="background:' + b.color + '" aria-pressed="' + (settings.bg === b.value ? 'true' : 'false') + '" aria-label="' + b.label + '" title="' + b.label + '"></button>';
+                return '<button type="button" class="bg-preset' + (settings.bg === b.value ? ' active' : '') + '" data-value="' + b.value + '" style="background:' + b.color + '" aria-pressed="' + (settings.bg === b.value ? 'true' : 'false') + '" aria-label="' + b.label + '"></button>';
               }).join('') +
             '</div>' +
             '<input type="color" id="bg-custom" value="' + (settings.bg || '#E6DED4') + '" aria-label="Colore sfondo personalizzato">' +
           '</fieldset>' +
           '<fieldset class="font-selector-field">' +
             '<legend>Google Fonts</legend>' +
-            '<select id="gfonts-select" aria-label="Scegli Google Fonts">' +
+            '<select id="gfonts-select">' +
               GFONTS_PRESETS.map(function(g) {
                 return '<option value="' + g.value + '"' + (settings.gfonts === g.value ? ' selected' : '') + '>' + g.label + '</option>';
               }).join('') +
@@ -327,14 +325,19 @@
     // Toggle panel
     toggle.addEventListener('click', function() {
       var expanded = toggle.getAttribute('aria-expanded') === 'true';
-      toggle.setAttribute('aria-expanded', !expanded);
+      toggle.setAttribute('aria-expanded', String(!expanded));
       content.hidden = expanded;
+      if (!expanded && content) {
+        var firstFocus = content.querySelector('button, select, input');
+        if (firstFocus && typeof firstFocus.focus === 'function') firstFocus.focus();
+      }
     });
 
     // Close panel
     closeBtn.addEventListener('click', function() {
       toggle.setAttribute('aria-expanded', 'false');
       content.hidden = true;
+      toggle.focus();
     });
 
     // Close on outside click
@@ -386,8 +389,9 @@
       gfontsSelect.value = '';
       bgCustom.value = '#E6DED4';
       bgPresets.forEach(function(b) {
-        b.classList.toggle('active', b.getAttribute('data-value') === '');
-        b.setAttribute('aria-pressed', b.getAttribute('data-value') === 'true');
+        var isDefault = b.getAttribute('data-value') === '';
+        b.classList.toggle('active', isDefault);
+        b.setAttribute('aria-pressed', String(isDefault));
       });
       applySettings(settings);
       propagateSettings(settings);
@@ -401,11 +405,12 @@
       saveSettings(settings);
       toggle.setAttribute('aria-expanded', 'false');
       content.hidden = true;
+      toggle.focus();
     });
 
     // Keyboard navigation
-    panel.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') {
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
         toggle.setAttribute('aria-expanded', 'false');
         content.hidden = true;
         toggle.focus();

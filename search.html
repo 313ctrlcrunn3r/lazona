@@ -30,7 +30,7 @@
 <div class="reading-progress" aria-hidden="true"></div>
 <nav class="nav-band" aria-label="Navigazione principale">
   <div class="shell">
-    <ul class="nav-links" aria-label="Sezioni">
+    <ul class="nav-links">
       <li><a href="index.html">Home</a></li>
       <li><a href="prosa.html">Prosa</a></li>
       <li><a href="poesia.html">Poesia</a></li>
@@ -50,16 +50,17 @@
     <a class="search-icon" href="search.html" aria-label="Cerca nella rivista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></a>
   </div>
 </nav>
-<main id="contenuto" role="main">
+<main id="contenuto" tabindex="-1">
 <div class="shell">
     <section class="search-page">
       <h1>Cerca nella rivista</h1>
-      <form action="search.html" method="get" id="search-form" novalidate>
-        <input type="search" id="search-input" name="q" placeholder="Titolo, autore, parola chiave" aria-label="Cerca" enterkeyhint="search" autocomplete="off">
+      <search><form action="search.html" method="get" id="search-form" novalidate>
+        <label class="visually-hidden" for="search-input">Cerca nella rivista</label>
+        <input type="search" id="search-input" name="q" placeholder="Titolo, autore, parola chiave" enterkeyhint="search" autocomplete="off" required>
         <button type="submit" id="search-submit" disabled>Cerca</button>
-      </form>
+      </form></search>
       <p class="search-note" id="search-note">Cerca tra tutti gli articoli, gli autori e gli archivi. La ricerca è una demo statica: non restituisce risultati reali.</p>
-      <p class="search-status" id="search-status" role="status" aria-live="polite" hidden></p>
+      <p class="search-status" id="search-status" role="status" hidden></p>
       <p class="search-fallback"><a href="archivio.html">Sfoglia l'archivio</a></p>
     </section>
   </div>

@@ -35,13 +35,12 @@
 
     // Build TOC HTML
     var tocHtml = '<nav class="toc" aria-label="Indice">';
-    tocHtml += '<button class="toc-toggle" aria-expanded="false" aria-controls="toc-list">';
+    tocHtml += '<button class="toc-toggle" type="button" aria-expanded="false" aria-controls="toc-list">';
     tocHtml += '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h18M3 6h18M3 18h18"/></svg>';
     tocHtml += '<span>Indice</span></button>';
-    tocHtml += '<ul id="toc-list" class="toc-list" hidden>';
+    tocHtml += '<ul id="toc-list" class="toc-list">';
 
-    var currentH2 = null;
-    var h2Count = 0;
+    var h2Open = false;
 
     headings.forEach(function(heading) {
       var level = heading.tagName.toLowerCase();
@@ -49,25 +48,32 @@
       var id = heading.id;
 
       if (level === 'h2') {
-        if (currentH2 !== null) {
-          tocHtml += '</ul>'; // close previous h2's ul
-        }
-        currentH2 = id;
-        h2Count++;
-        tocHtml += '<li class="toc-item toc-h2"><a href="#' + id + '">' + text + '</a>';
-        tocHtml += '<ul class="toc-sublist">';
+        if (h2Open) tocHtml += '</ul></li>'; // close previous h2 item + its sublist
+        tocHtml += '<li class="toc-item toc-h2"><a href="#' + id + '">' + text + '</a><ul class="toc-sublist">';
+        h2Open = true;
       } else if (level === 'h3') {
+        if (!h2Open) {
+          tocHtml += '<li class="toc-item toc-h3"><a href="#' + id + '">' + text + '</a></li>';
+          return;
+        }
         tocHtml += '<li class="toc-item toc-h3"><a href="#' + id + '">' + text + '</a></li>';
       }
     });
 
-    if (currentH2 !== null) {
-      tocHtml += '</ul>'; // close last h2's ul
-    }
-    tocHtml += '</li>'; // close last toc-item
+    if (h2Open) tocHtml += '</ul></li>';
     tocHtml += '</ul></nav>';
 
     tocContainer.innerHTML = tocHtml;
+
+    // Desktop users always see the list; mobile users get a collapsed toggle.
+    var list = tocContainer.querySelector('.toc-list');
+    if (list && window.matchMedia('(min-width: 861px)').matches) {
+      list.hidden = false;
+      var tog = tocContainer.querySelector('.toc-toggle');
+      if (tog) tog.setAttribute('aria-expanded', 'true');
+    } else if (list) {
+      list.hidden = true;
+    }
 
     // Initialize toggle functionality
     initTocToggle();
@@ -84,14 +90,14 @@
 
     toggle.addEventListener('click', function() {
       var expanded = toggle.getAttribute('aria-expanded') === 'true';
-      toggle.setAttribute('aria-expanded', !expanded);
+      toggle.setAttribute('aria-expanded', String(!expanded));
       list.hidden = expanded;
     });
 
     // Close on link click (mobile)
     list.querySelectorAll('a').forEach(function(link) {
       link.addEventListener('click', function() {
-        if (window.innerWidth < 860) {
+        if (window.matchMedia('(max-width: 860px)').matches) {
           toggle.setAttribute('aria-expanded', 'false');
           list.hidden = true;
         }
@@ -141,7 +147,8 @@
           var target = document.querySelector(href);
           if (target) {
             e.preventDefault();
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
             history.pushState(null, '', href);
           }
         }
